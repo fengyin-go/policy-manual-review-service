@@ -1,6 +1,8 @@
 package store
 
 import (
+	"fmt"
+
 	"policyreview/internal/model"
 )
 
@@ -21,7 +23,7 @@ func (s *MemoryStore) GetDocument(id string) (*model.Document, error) {
 	defer s.mu.RUnlock()
 	d, ok := s.documents[id]
 	if !ok {
-		return nil, ErrNotFound
+		return nil, fmt.Errorf("policy item lookup failed: %v", ErrNotFound)
 	}
 	return d, nil
 }
