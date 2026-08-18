@@ -153,20 +153,20 @@ func (s *Service) UpdateDocument(id string, input model.Document) (*model.Docume
 	return existing, nil
 }
 
-// PublishDocument 发布文档：draft -> published。
+// PublishDocument 发布文档：draft -> published / archived -> published。
 func (s *Service) PublishDocument(id string) (*model.Document, error) {
 	d, err := s.store.GetDocument(id)
 	if err != nil {
 		return nil, err
 	}
-	if !model.CanTransitionDocument(d.Status, model.DocumentChecking) {
+	if !model.CanTransitionDocument(d.Status, model.DocumentPublished) {
 		return nil, store.ErrConflict
 	}
 	if strings.TrimSpace(d.Content) == "" {
 		return nil, model.NewValidationError("content", "文档内容为空，无法发布")
 	}
 	now := time.Now()
-	d.Status = model.DocumentChecking
+	d.Status = model.DocumentPublished
 	d.PublishedAt = &now
 	d.UpdatedAt = now
 	if err := s.store.UpdateDocument(d); err != nil {

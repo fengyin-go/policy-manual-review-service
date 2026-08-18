@@ -7,15 +7,13 @@ import (
 
 const (
 	DocumentDraft     = "draft"
-	DocumentChecking  = "checking"
 	DocumentPublished = "published"
 	DocumentArchived  = "archived"
 )
 
-// documentTransitions 文档状态机。
+// documentTransitions 文档状态机：draft → published ⇄ archived。
 var documentTransitions = map[string]map[string]bool{
-	DocumentDraft:     {DocumentChecking: true, DocumentArchived: true},
-	DocumentChecking:  {DocumentPublished: true, DocumentArchived: true},
+	DocumentDraft:     {DocumentPublished: true, DocumentArchived: true},
 	DocumentPublished: {DocumentArchived: true},
 	DocumentArchived:  {DocumentPublished: true},
 }
@@ -57,7 +55,7 @@ func (d *Document) Validate() error {
 	if d.Status == "" {
 		d.Status = DocumentDraft
 	}
-	if d.Status != DocumentDraft && d.Status != DocumentChecking && d.Status != DocumentPublished && d.Status != DocumentArchived {
+	if d.Status != DocumentDraft && d.Status != DocumentPublished && d.Status != DocumentArchived {
 		return NewValidationError("status", "文档状态不合法")
 	}
 	return nil
