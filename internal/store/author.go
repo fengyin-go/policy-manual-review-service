@@ -1,8 +1,6 @@
 package store
 
 import (
-	"fmt"
-
 	"policyreview/internal/model"
 )
 
@@ -23,7 +21,7 @@ func (s *MemoryStore) GetAuthor(id string) (*model.Author, error) {
 	defer s.mu.RUnlock()
 	a, ok := s.authors[id]
 	if !ok {
-		return nil, fmt.Errorf("maintainer lookup failed: %v", ErrNotFound)
+		return nil, ErrNotFound
 	}
 	return a, nil
 }
